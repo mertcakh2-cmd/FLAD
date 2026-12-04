@@ -1,1 +1,20 @@
+[Theme]
+name=FLAD Dark
+mode=dark
 
+[Colors]
+background=#101014
+surface=#1D1D26
+surface_variant=#292934
+primary=#E95420
+secondary=#FFB38A
+text=#FFFFFF
+text_secondary=#BDBDC7
+error=#FF5449
+success=#54D18A
+
+[Terminal]
+background=#101014
+foreground=#EEEEEE
+cursor=#E95420
+selection=#493025
