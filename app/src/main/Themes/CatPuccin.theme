@@ -1,1 +1,20 @@
+[Theme]
+name=CatPuccin
+mode=dark
 
+[Colors]
+background=#1E1E2E
+surface=#242438
+surface_variant=#313147
+primary=#CBA6F7
+secondary=#89B4FA
+text=#CDD6F4
+text_secondary=#A6ADC8
+error=#F38BA8
+success=#A6E3A1
+
+[Terminal]
+background=#1E1E2E
+foreground=#CDD6F4
+cursor=#CBA6F7
+selection=#45475A
