@@ -10,7 +10,7 @@ import java.net.URL
 object UbuntuInstaller {
 
     private const val UBUNTU_URL =
-        "https://cdimage.ubuntu.com/ubuntu-base/releases/24.04/release/ubuntu-base-24.04-base-arm64.tar.gz"
+    "https://cdimages.ubuntu.com/ubuntu-base/releases/24.04/release/ubuntu-base-24.04.5-base-arm64.tar.gz"
 
     suspend fun download(
         context: Context?,
