@@ -1,1 +1,20 @@
+[Theme]
+name=FLAD Lime
+mode=dark
 
+[Colors]
+background=#101510
+surface=#192219
+surface_variant=#263326
+primary=#A6E22E
+secondary=#C5F36B
+text=#F0F5EA
+text_secondary=#AAB8A1
+error=#FF5555
+success=#A6E22E
+
+[Terminal]
+background=#101510
+foreground=#E8F5E9
+cursor=#A6E22E
+selection=#354D29
