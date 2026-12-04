@@ -12,6 +12,7 @@ import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.nio.file.Files
+import java.nio.file.Path
 import java.nio.file.Paths
 
 object UbuntuInstaller {
@@ -23,6 +24,8 @@ object UbuntuInstaller {
 
     private const val PROOT_ASSET =
         "proot/arm64-v8a/proot"
+
+    private const val DOWNLOAD_WEIGHT = 0.45f
 
     fun isInstalled(context: Context): Boolean {
         val rootfs = File(context.filesDir, "ubuntu-rootfs")
@@ -60,21 +63,22 @@ object UbuntuInstaller {
         }
 
         val archive = File(context.filesDir, ARCHIVE_NAME)
-        val temporaryArchive = File(context.filesDir, "$ARCHIVE_NAME.part")
+        val partial = File(context.filesDir, "$ARCHIVE_NAME.part")
 
         val rootfs = File(context.filesDir, "ubuntu-rootfs")
         val staging = File(context.filesDir, "ubuntu-rootfs-installing")
+        val backup = File(context.filesDir, "ubuntu-rootfs-backup")
 
         try {
-            // STEP 1: DOWNLOAD
+            // 1. DOWNLOAD UBUNTU
 
             report("Connecting to Ubuntu servers...")
             updateProgress(0f)
 
-            temporaryArchive.delete()
+            partial.delete()
 
-            val connection = URL(UBUNTU_URL)
-                .openConnection() as HttpURLConnection
+            val connection =
+                URL(UBUNTU_URL).openConnection() as HttpURLConnection
 
             connection.connectTimeout = 20000
             connection.readTimeout = 60000
@@ -83,14 +87,14 @@ object UbuntuInstaller {
             try {
                 connection.connect()
 
-                if (connection.responseCode != HttpURLConnection.HTTP_OK) {
-                    error("Ubuntu download failed: HTTP ${connection.responseCode}")
+                check(connection.responseCode == HttpURLConnection.HTTP_OK) {
+                    "Ubuntu download failed: HTTP ${connection.responseCode}"
                 }
 
                 val total = connection.contentLengthLong
 
                 connection.inputStream.use { input ->
-                    FileOutputStream(temporaryArchive).use { output ->
+                    FileOutputStream(partial).use { output ->
 
                         val buffer = ByteArray(64 * 1024)
                         var downloaded = 0L
@@ -105,7 +109,8 @@ object UbuntuInstaller {
 
                             if (total > 0) {
                                 updateProgress(
-                                    downloaded.toFloat() / total * 0.45f
+                                    downloaded.toFloat() /
+                                            total * DOWNLOAD_WEIGHT
                                 )
                             }
                         }
@@ -115,34 +120,41 @@ object UbuntuInstaller {
                 connection.disconnect()
             }
 
-            check(temporaryArchive.exists() && temporaryArchive.length() > 0) {
-                "Ubuntu archive is empty."
+            check(partial.exists() && partial.length() > 0) {
+                "Downloaded Ubuntu archive is empty."
             }
 
-            check(temporaryArchive.renameTo(archive)) {
+            check(partial.renameTo(archive)) {
                 "Could not save Ubuntu archive."
             }
 
-            // STEP 2: PREPARE ROOTFS
+            // 2. PREPARE EXTRACTION DIRECTORY
 
             report("Preparing Ubuntu filesystem...")
             setExtracting(true)
 
             staging.deleteRecursively()
+            backup.deleteRecursively()
 
             check(staging.mkdirs()) {
-                "Could not create root filesystem directory."
+                "Could not create installation directory."
             }
 
             val canonicalRoot = staging.canonicalFile
+            val rootPath = canonicalRoot.toPath()
 
-            // STEP 3: EXTRACT TAR.GZ
+            // Deferred hard links are created after extraction.
+            val hardLinks = mutableListOf<Pair<Path, Path>>()
 
-            var extractedFiles = 0
+            // 3. EXTRACT TAR.GZ
 
-            BufferedInputStream(FileInputStream(archive)).use { fileInput ->
+            report("Extracting Ubuntu filesystem...")
 
-                GzipCompressorInputStream(fileInput).use { gzip ->
+            var extracted = 0
+
+            BufferedInputStream(FileInputStream(archive)).use { input ->
+
+                GzipCompressorInputStream(input).use { gzip ->
 
                     TarArchiveInputStream(gzip).use { tar ->
 
@@ -152,114 +164,150 @@ object UbuntuInstaller {
 
                             val relative = Paths.get(entry.name).normalize()
 
-                            if (relative.isAbsolute ||
-                                relative.startsWith("..") ||
-                                relative.toString().isEmpty()
+                            // Reject paths that attempt to escape rootfs.
+                            if (
+                                relative.isAbsolute ||
+                                relative.startsWith("..")
                             ) {
                                 error("Unsafe archive path: ${entry.name}")
                             }
 
-                            val destination = File(
-                                canonicalRoot,
-                                relative.toString()
-                            )
-
-                            if (entry.isDirectory) {
-
-                                destination.mkdirs()
-
-                                check(destination.canonicalPath.startsWith(
-                                    canonicalRoot.path + File.separator
-                                ) || destination.canonicalPath == canonicalRoot.path) {
-                                    "Unsafe directory path: ${entry.name}"
-                                }
-
-                            } else if (entry.isSymbolicLink) {
-
-                                val linkName = entry.linkName
-                                val target = Paths.get(linkName)
-
-                                check(!target.isAbsolute) {
-                                    "Unsafe absolute symbolic link."
-                                }
-
-                                val resolved = destination.parentFile
-                                    .toPath()
-                                    .resolve(target)
-                                    .normalize()
-
-                                check(resolved.startsWith(canonicalRoot.toPath())) {
-                                    "Unsafe symbolic link: ${entry.name}"
-                                }
-
-                                destination.parentFile?.mkdirs()
-
-                                check(
-                                    destination.parentFile?.canonicalPath
-                                        ?.startsWith(canonicalRoot.path) == true
-                                ) {
-                                    "Symbolic link parent escaped rootfs."
-                                }
-
-                                Files.deleteIfExists(destination.toPath())
-
-                                Files.createSymbolicLink(
-                                    destination.toPath(),
-                                    target
-                                )
-
-                            } else if (entry.isLink) {
-
-                                val target = Paths.get(entry.linkName).normalize()
-
-                                check(!target.isAbsolute && !target.startsWith("..")) {
-                                    "Unsafe hard link: ${entry.name}"
-                                }
-
-                                val source = File(
-                                    canonicalRoot,
-                                    target.toString()
-                                )
-
-                                destination.parentFile?.mkdirs()
-
-                                check(source.exists() &&
-                                        source.canonicalPath.startsWith(
-                                            canonicalRoot.path + File.separator
-                                        )) {
-                                    "Invalid hard link: ${entry.name}"
-                                }
-
-                                Files.createLink(
-                                    destination.toPath(),
-                                    source.toPath()
-                                )
-
-                            } else if (entry.isFile) {
-
-                                destination.parentFile?.mkdirs()
-
-                                check(destination.parentFile?.canonicalPath
-                                    ?.startsWith(canonicalRoot.path) == true) {
-                                    "Unsafe file path: ${entry.name}"
-                                }
-
-                                FileOutputStream(destination).use { output ->
-                                    tar.copyTo(output)
-                                }
-
-                                if ((entry.mode and 73) != 0) {
-                                    destination.setExecutable(true, false)
-                                }
-
-                                destination.setReadable(true, false)
-                                destination.setWritable(true, true)
+                            if (relative.toString().isEmpty()) {
+                                entry = tar.nextTarEntry
+                                continue
                             }
 
-                            extractedFiles++
+                            val destination =
+                                canonicalRoot.resolve(relative.toString())
 
-                            if (extractedFiles % 200 == 0) {
-                                report("Extracting Ubuntu: $extractedFiles files...")
+                            val parent = destination.parent
+
+                            if (parent != null) {
+                                parent.toFile().mkdirs()
+
+                                check(
+                                    parent.toFile().canonicalPath == canonicalRoot.path ||
+                                            parent.toFile().canonicalPath.startsWith(
+                                                canonicalRoot.path + File.separator
+                                            )
+                                ) {
+                                    "Unsafe archive parent: ${entry.name}"
+                                }
+                            }
+
+                            when {
+
+                                // DIRECTORIES
+
+                                entry.isDirectory -> {
+                                    destination.toFile().mkdirs()
+                                }
+
+                                // SYMBOLIC LINKS
+                                // Absolute links are valid in Linux rootfs.
+                                // They are stored as links, not followed here.
+
+                                entry.isSymbolicLink -> {
+
+                                    val target = Paths.get(entry.linkName)
+
+                                    if (!target.isAbsolute) {
+                                        val resolved = destination.parent
+                                            .resolve(target)
+                                            .normalize()
+
+                                        check(resolved.startsWith(rootPath)) {
+                                            "Unsafe symbolic link: ${entry.name}"
+                                        }
+                                    }
+
+                                    Files.deleteIfExists(destination)
+
+                                    Files.createSymbolicLink(
+                                        destination,
+                                        target
+                                    )
+                                }
+
+                                // HARD LINKS
+
+                                entry.isLink -> {
+
+                                    val target = Paths.get(entry.linkName)
+                                        .normalize()
+
+                                    check(
+                                        !target.isAbsolute &&
+                                                !target.startsWith("..")
+                                    ) {
+                                        "Unsafe hard link: ${entry.name}"
+                                    }
+
+                                    val source = rootPath.resolve(target).normalize()
+
+                                    check(source.startsWith(rootPath)) {
+                                        "Unsafe hard link target."
+                                    }
+
+                                    hardLinks.add(destination to source)
+                                }
+
+                                // REGULAR FILES
+
+                                entry.isFile -> {
+
+                                    val outputFile = destination.toFile()
+
+                                    FileOutputStream(outputFile).use { output ->
+
+                                        val buffer = ByteArray(32 * 1024)
+                                        var remaining = entry.size
+
+                                        while (remaining > 0) {
+
+                                            val count = tar.read(
+                                                buffer,
+                                                0,
+                                                minOf(buffer.size.toLong(), remaining).toInt()
+                                            )
+
+                                            if (count < 0) {
+                                                error(
+                                                    "Unexpected end of archive: ${entry.name}"
+                                                )
+                                            }
+
+                                            output.write(buffer, 0, count)
+                                            remaining -= count
+                                        }
+                                    }
+
+                                    // Preserve executable permissions.
+                                    val mode = entry.mode
+
+                                    if ((mode and 73) != 0) {
+                                        destination.toFile()
+                                            .setExecutable(true, false)
+                                    }
+
+                                    destination.toFile()
+                                        .setReadable(true, false)
+
+                                    destination.toFile()
+                                        .setWritable(true, true)
+                                }
+
+                                // Device nodes and other special files
+                                // are skipped. PRoot will use Android's
+                                // mounted /dev, /proc and /sys.
+                            }
+
+                            extracted++
+
+                            if (extracted % 200 == 0) {
+                                report(
+                                    "Extracting Ubuntu: $extracted entries..."
+                                )
                             }
 
                             entry = tar.nextTarEntry
@@ -268,9 +316,38 @@ object UbuntuInstaller {
                 }
             }
 
-            // STEP 4: INSTALL PROOT
+            // 4. CREATE HARD LINKS
 
-            report("Installing PRoot...")
+            report("Finishing filesystem links...")
+
+            for ((destination, source) in hardLinks) {
+
+                check(Files.exists(source)) {
+                    "Missing hard link target: $source"
+                }
+
+                check(!Files.isSymbolicLink(source)) {
+                    "Hard link target is a symbolic link."
+                }
+
+                Files.createLink(destination, source)
+            }
+
+            // 5. VERIFY ROOTFS
+
+            report("Verifying Ubuntu filesystem...")
+
+            check(File(staging, "bin/bash").exists()) {
+                "Ubuntu archive does not contain /bin/bash."
+            }
+
+            check(File(staging, "etc/os-release").exists()) {
+                "Ubuntu os-release file is missing."
+            }
+
+            // 6. INSTALL PROOT
+
+            report("Installing ARM64 PRoot...")
 
             val proot = File(context.filesDir, "usr/bin/proot")
 
@@ -286,20 +363,17 @@ object UbuntuInstaller {
                 "Could not make PRoot executable."
             }
 
-            // STEP 5: VERIFY ROOTFS
-
-            check(File(staging, "bin/bash").exists()) {
-                "Ubuntu archive does not contain /bin/bash."
+            check(proot.exists() && proot.canExecute()) {
+                "PRoot installation failed."
             }
 
+            // 7. MARK INSTALLATION
+
             File(staging, ".flad-installed").writeText(
-                "FLAD Ubuntu installation complete"
+                "FLAD Ubuntu 24.04 ARM64\n"
             )
 
-            // Replace previous installation only after successful extraction.
-
-            val backup = File(context.filesDir, "ubuntu-rootfs-backup")
-            backup.deleteRecursively()
+            // Keep the old installation until the new one is ready.
 
             if (rootfs.exists()) {
                 check(rootfs.renameTo(backup)) {
@@ -308,22 +382,26 @@ object UbuntuInstaller {
             }
 
             if (!staging.renameTo(rootfs)) {
-                backup.renameTo(rootfs)
-                error("Could not activate Ubuntu rootfs.")
+
+                if (backup.exists()) {
+                    backup.renameTo(rootfs)
+                }
+
+                error("Could not activate Ubuntu filesystem.")
             }
 
             backup.deleteRecursively()
-
             archive.delete()
 
-            setExtracting(false)
             updateProgress(1f)
+            setExtracting(false)
 
-            report("Ubuntu installed successfully! You can open the terminal.")
+            report("Ubuntu installed successfully!")
 
         } catch (e: Exception) {
 
             staging.deleteRecursively()
+            partial.delete()
 
             setExtracting(false)
 
