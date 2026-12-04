@@ -5,22 +5,20 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
-import androidx.compose.material.icons.filled.Terminal
 
 private val Background = Color(0xFF111116)
 private val SurfaceDark = Color(0xFF1D1D26)
@@ -42,7 +40,10 @@ class MainActivity : ComponentActivity() {
                 FLADScreen(
                     onOpenTerminal = {
                         startActivity(
-                            Intent(this, TerminalActivity::class.java)
+                            Intent(
+                                this,
+                                TerminalActivity::class.java
+                            )
                         )
                     }
                 )
@@ -55,6 +56,9 @@ class MainActivity : ComponentActivity() {
 fun FLADScreen(
     onOpenTerminal: () -> Unit
 ) {
+    val context = LocalContext.current.applicationContext
+    val scope = rememberCoroutineScope()
+
     var status by remember {
         mutableStateOf("Ubuntu is not installed")
     }
@@ -66,8 +70,6 @@ fun FLADScreen(
     var progress by remember {
         mutableFloatStateOf(0f)
     }
-
-    val scope = rememberCoroutineScope()
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -97,6 +99,7 @@ fun FLADScreen(
 
             Spacer(Modifier.height(12.dp))
 
+            // Ubuntu installation card
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(
@@ -108,18 +111,19 @@ fun FLADScreen(
                     modifier = Modifier.padding(22.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
+
                     Text(
-                        "Ubuntu LTS",
+                        text = "Ubuntu LTS",
                         fontSize = 23.sp,
                         color = Color.White
                     )
 
                     Text(
-                        status,
+                        text = status,
                         color = Color.LightGray
                     )
 
-                    AnimatedVisibility(installing) {
+                    AnimatedVisibility(visible = installing) {
                         LinearProgressIndicator(
                             progress = { progress },
                             modifier = Modifier.fillMaxWidth(),
@@ -135,7 +139,7 @@ fun FLADScreen(
 
                                 try {
                                     UbuntuInstaller.download(
-                                        context = null,
+                                        context = context,
                                         progress = { value ->
                                             progress = value
                                         },
@@ -145,19 +149,20 @@ fun FLADScreen(
                                     )
                                 } catch (e: Exception) {
                                     status = "Error: ${e.message}"
+                                } finally {
+                                    installing = false
                                 }
-
-                                installing = false
                             }
                         },
                         enabled = !installing,
                         modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(50.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = UbuntuOrange
                         )
                     ) {
                         Icon(
-                            Icons.Default.Download,
+                            imageVector = Icons.Default.Download,
                             contentDescription = null
                         )
 
@@ -168,6 +173,7 @@ fun FLADScreen(
                 }
             }
 
+            // Terminal card
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(
@@ -179,26 +185,31 @@ fun FLADScreen(
                     modifier = Modifier.padding(22.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
+
                     Icon(
-                        Icons.Default.Terminal,
+                        imageVector = Icons.Default.Terminal,
                         contentDescription = null,
                         tint = UbuntuOrange
                     )
 
                     Text(
-                        "Terminal",
+                        text = "Terminal",
                         fontSize = 22.sp,
                         color = Color.White
                     )
 
                     Text(
-                        "Open the FLAD terminal interface.",
+                        text = "Open the FLAD terminal interface.",
                         color = Color.LightGray
                     )
 
                     Button(
                         onClick = onOpenTerminal,
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(50.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = UbuntuOrange
+                        )
                     ) {
                         Text("Open terminal")
                     }
@@ -208,10 +219,12 @@ fun FLADScreen(
             Spacer(Modifier.weight(1f))
 
             Text(
-                "FLAD • Ubuntu LTS",
+                text = "FLAD • Ubuntu LTS",
                 color = Color.Gray,
                 fontSize = 12.sp,
-                modifier = Modifier.align(Alignment.CenterHorizontally)
+                modifier = Modifier.align(
+                    Alignment.CenterHorizontally
+                )
             )
         }
     }
