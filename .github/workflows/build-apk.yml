@@ -22,17 +22,22 @@ jobs:
         uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: 17
+          java-version: '17'
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: |
+            platform-tools
+            platforms;android-35
+            build-tools;35.0.0
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v5
         with:
-          gradle-version: 8.11.1
+          gradle-version: '8.11.1'
 
-      - name: Build Debug APK
+      - name: Build FLAD Debug APK
         run: gradle :app:assembleDebug --stacktrace
 
       - name: Upload FLAD APK
@@ -42,3 +47,14 @@ jobs:
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
+
+:::writing_stub:::
+
+What changed?
+
+- Explicitly installs Android SDK packages.
+- Avoids the obsolete "tools" package.
+- Keeps Java 17 and Gradle 8.11.1.
+- Uploads the generated APK.
+
+Commit it and rerun Actions. If it fails again, send me the first actual Gradle error rather than just the final failure summary. 🔥
