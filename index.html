@@ -1,84 +1,794 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html><html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#17130f">
-<meta name="description" content="FLAD — an Ubuntu LTS terminal project.">
-<title>FLAD — Ubuntu LTS Terminal</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#10120d">
+    <meta name="description" content="FLAD — A Linux terminal environment for Android. Ubuntu on your device, powered by PRoot.">
+    <title>FLAD — Linux without limits</title><link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
 <style>
-:root{color-scheme:dark;--bg:#17130f;--panel:#211b16;--muted:#a99b8d;--text:#f8f2e9;--orange:#f07835;--line:#3a2d24;--green:#8ccf9b}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 78% 8%,#58301b55,transparent 34%),radial-gradient(ellipse at 10% 60%,#3e281d55,transparent 35%),var(--bg);color:var(--text);font-family:Manrope,system-ui,sans-serif;min-height:100vh}
-a{color:inherit;text-decoration:none}.wrap{width:min(1120px,calc(100% - 40px));margin:auto}
-header{height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff12}
-.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.12em}.brand img{width:34px;height:34px}
-.nav{display:flex;align-items:center;gap:28px;color:#c8bbae;font-size:13px}.nav a:hover{color:white}.nav-cta{border:1px solid #59402f;border-radius:999px;padding:10px 16px;display:flex;align-items:center;gap:9px}
-.hero{padding:100px 0 78px;display:grid;grid-template-columns:1.03fr .97fr;gap:56px;align-items:center}
-.eyebrow{display:inline-flex;align-items:center;gap:9px;color:#f2a06c;font:12px 'DM Mono',monospace;letter-spacing:.12em;text-transform:uppercase;border:1px solid #75432688;background:#4a2b1b55;border-radius:99px;padding:9px 13px}
-.dot{width:7px;height:7px;background:var(--green);border-radius:50%;box-shadow:0 0 12px #8ccf9b}
-h1{font-size:clamp(48px,6.5vw,82px);line-height:.99;letter-spacing:-.075em;margin:25px 0 22px;font-weight:800}h1 span{color:var(--orange)}
-.lead{color:#c2b5a8;font-size:16px;line-height:1.8;max-width:510px}.actions{display:flex;gap:13px;flex-wrap:wrap;margin-top:32px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:11px;border-radius:12px;padding:15px 20px;font-weight:800;font-size:14px;transition:.2s;border:1px solid transparent;cursor:pointer;font-family:inherit}
-.btn:hover{transform:translateY(-3px)}.primary{background:var(--orange);color:#1b120d;box-shadow:0 10px 35px #f0783530}.secondary{border-color:#59483b;background:#ffffff08;color:var(--text)}.btn img{width:19px;height:19px}.secondary img{filter:invert(1)}
-.micro{margin-top:22px;color:#8f8175;font:11px 'DM Mono',monospace}
-.terminal{border:1px solid #574333;border-radius:17px;background:#100e0c;box-shadow:0 30px 90px #0008,0 0 0 7px #ffffff05;overflow:hidden;transform:rotate(1deg)}
-.termbar{height:48px;background:#211a15;border-bottom:1px solid #392a20;display:flex;align-items:center;padding:0 16px;gap:8px}
-.traffic{width:9px;height:9px;border-radius:50%;background:#ef6a5b}.traffic:nth-child(2){background:#e6b85c}.traffic:nth-child(3){background:#6fc48a}
-.term-title{margin:auto;color:#9d8d7f;font:11px 'DM Mono',monospace;padding-right:42px}
-.term-body{padding:27px 25px 32px;font:12px/2 'DM Mono',monospace;color:#d8cfc4;min-height:300px}
-.prompt{color:#8ccf9b}.orange{color:#f49a5e}.cursor{display:inline-block;width:7px;height:14px;background:var(--orange);vertical-align:middle;animation:blink 1s steps(2) infinite}@keyframes blink{50%{opacity:0}}
-.section{padding:35px 0 95px}.section-label{color:var(--orange);font:11px 'DM Mono',monospace;letter-spacing:.16em;text-transform:uppercase}
-h2{font-size:clamp(28px,4vw,42px);letter-spacing:-.05em;margin:12px 0 30px}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.card{background:linear-gradient(145deg,#2a211a,#1d1814);border:1px solid var(--line);border-radius:15px;padding:23px}
-.card .num{font:11px 'DM Mono',monospace;color:var(--orange)}.card h3{font-size:16px;margin:17px 0 8px}.card p{font-size:13px;line-height:1.7;color:var(--muted);margin:0}
-.bottom{border-top:1px solid #ffffff12;padding:25px 0 35px;color:#897d72;font-size:12px;display:flex;justify-content:space-between;gap:16px}
-.bottom a{color:#d7c8b9}.bottom a:hover{color:var(--orange)}
-@media(max-width:800px){.hero{grid-template-columns:1fr;padding:70px 0 55px;gap:48px}.terminal{transform:none}.cards{grid-template-columns:1fr}.nav{gap:14px}.nav>a:not(.nav-cta){display:none}}
-@media(max-width:440px){.wrap{width:min(100% - 28px,1120px)}header{height:70px}.hero{padding-top:55px}.btn{width:100%}.term-body{padding:20px 15px;font-size:10px}.bottom{flex-direction:column}}
+    :root {
+        color-scheme: dark;
+        --bg: #10120d;
+        --surface: #1c2017;
+        --surface-2: #252a20;
+        --lime: #c6ff00;
+        --lime-soft: #354900;
+        --text: #f3f5ed;
+        --muted: #aeb5a1;
+        --border: rgba(255,255,255,.07);
+        --radius: 28px;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    html {
+        scroll-behavior: smooth;
+    }
+
+    body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: 'Inter', sans-serif;
+        overflow-x: hidden;
+    }
+
+    a {
+        color: inherit;
+        text-decoration: none;
+    }
+
+    button {
+        font: inherit;
+    }
+
+    .container {
+        width: min(1180px, calc(100% - 48px));
+        margin: auto;
+    }
+
+    /* Navigation */
+
+    nav {
+        height: 84px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 25px;
+        font-weight: 800;
+        letter-spacing: -1.5px;
+        color: var(--lime);
+    }
+
+    .brand-icon {
+        width: 42px;
+        height: 42px;
+        display: grid;
+        place-items: center;
+        border-radius: 15px;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+    }
+
+    .brand-icon svg {
+        width: 23px;
+        stroke: var(--lime);
+    }
+
+    .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 32px;
+        color: var(--muted);
+        font-size: 14px;
+        font-weight: 500;
+    }
+
+    .nav-links a:hover {
+        color: var(--lime);
+    }
+
+    .nav-button {
+        padding: 12px 20px;
+        border-radius: 100px;
+        background: var(--lime);
+        color: #202600 !important;
+        font-weight: 700;
+    }
+
+    /* Hero */
+
+    .hero {
+        position: relative;
+        min-height: 660px;
+        display: flex;
+        align-items: center;
+        overflow: hidden;
+    }
+
+    .hero-glow {
+        position: absolute;
+        width: 550px;
+        height: 550px;
+        border-radius: 50%;
+        background: var(--lime);
+        filter: blur(180px);
+        opacity: .09;
+        right: -100px;
+        top: 20px;
+        pointer-events: none;
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 2;
+        max-width: 760px;
+        padding: 90px 0;
+    }
+
+    .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 9px 15px;
+        background: rgba(198,255,0,.09);
+        border: 1px solid rgba(198,255,0,.16);
+        color: var(--lime);
+        border-radius: 100px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+    }
+
+    .eyebrow-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--lime);
+        box-shadow: 0 0 12px var(--lime);
+    }
+
+    h1 {
+        font-size: clamp(58px, 9vw, 108px);
+        line-height: .98;
+        letter-spacing: -7px;
+        font-weight: 800;
+        margin: 30px 0 24px;
+    }
+
+    h1 span {
+        color: var(--lime);
+    }
+
+    .hero-description {
+        max-width: 570px;
+        color: var(--muted);
+        font-size: 18px;
+        line-height: 1.8;
+    }
+
+    .hero-actions {
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+        margin-top: 36px;
+    }
+
+    .button {
+        min-height: 54px;
+        padding: 0 25px;
+        border-radius: 100px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        font-size: 14px;
+        font-weight: 700;
+        transition: .2s ease;
+        border: 1px solid transparent;
+    }
+
+    .button:hover {
+        transform: translateY(-3px);
+    }
+
+    .button-primary {
+        background: var(--lime);
+        color: #202600;
+    }
+
+    .button-secondary {
+        background: var(--surface);
+        color: var(--text);
+        border-color: var(--border);
+    }
+
+    .button svg {
+        width: 19px;
+        height: 19px;
+    }
+
+    /* Terminal preview */
+
+    .terminal-preview {
+        margin-top: 65px;
+        width: min(650px, 100%);
+        border: 1px solid rgba(198,255,0,.15);
+        border-radius: 23px;
+        overflow: hidden;
+        background: #151810;
+        box-shadow: 0 30px 100px rgba(0,0,0,.3);
+        animation: float 5s ease-in-out infinite;
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-9px); }
+    }
+
+    .terminal-top {
+        height: 47px;
+        display: flex;
+        align-items: center;
+        padding: 0 18px;
+        gap: 7px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+    }
+
+    .terminal-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: #606753;
+    }
+
+    .terminal-title {
+        margin-left: auto;
+        color: var(--muted);
+        font-size: 11px;
+    }
+
+    .terminal-body {
+        padding: 25px;
+        font-family: monospace;
+        font-size: 14px;
+        line-height: 2;
+    }
+
+    .terminal-green {
+        color: var(--lime);
+    }
+
+    .terminal-muted {
+        color: #7d8571;
+    }
+
+    .cursor {
+        display: inline-block;
+        width: 8px;
+        height: 15px;
+        background: var(--lime);
+        vertical-align: middle;
+        animation: blink 1s steps(2) infinite;
+    }
+
+    @keyframes blink {
+        50% { opacity: 0; }
+    }
+
+    /* Section */
+
+    section {
+        padding: 90px 0;
+    }
+
+    .section-heading {
+        max-width: 650px;
+        margin-bottom: 38px;
+    }
+
+    .section-label {
+        color: var(--lime);
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1.8px;
+        text-transform: uppercase;
+    }
+
+    h2 {
+        margin-top: 15px;
+        font-size: clamp(34px, 5vw, 52px);
+        letter-spacing: -2.5px;
+        line-height: 1.12;
+    }
+
+    .section-description {
+        margin-top: 15px;
+        color: var(--muted);
+        line-height: 1.8;
+        font-size: 15px;
+    }
+
+    /* Feature cards */
+
+    .features {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 17px;
+    }
+
+    .feature-card {
+        min-height: 235px;
+        padding: 27px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        transition: .25s ease;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-5px);
+        border-color: rgba(198,255,0,.25);
+        background: #20251a;
+    }
+
+    .feature-icon {
+        width: 49px;
+        height: 49px;
+        display: grid;
+        place-items: center;
+        background: rgba(198,255,0,.1);
+        color: var(--lime);
+        border-radius: 17px;
+        margin-bottom: 25px;
+    }
+
+    .feature-icon svg {
+        width: 23px;
+        height: 23px;
+    }
+
+    .feature-card h3 {
+        font-size: 19px;
+        margin-bottom: 10px;
+    }
+
+    .feature-card p {
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.8;
+    }
+
+    /* Install section */
+
+    .install-card {
+        padding: 45px;
+        border-radius: 34px;
+        background: linear-gradient(135deg, #242b17, #1b2016);
+        border: 1px solid rgba(198,255,0,.12);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 35px;
+    }
+
+    .install-card h2 {
+        max-width: 530px;
+    }
+
+    .install-card p {
+        color: var(--muted);
+        margin-top: 15px;
+        line-height: 1.8;
+        max-width: 500px;
+    }
+
+    .install-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        min-width: 190px;
+    }
+
+    /* Requirements */
+
+    .requirements {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 15px;
+    }
+
+    .requirement {
+        padding: 23px;
+        border-radius: 22px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+    }
+
+    .requirement span {
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .requirement h3 {
+        margin-top: 9px;
+        font-size: 19px;
+    }
+
+    /* Footer */
+
+    footer {
+        border-top: 1px solid var(--border);
+        padding: 35px 0;
+        margin-top: 70px;
+    }
+
+    .footer-content {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+    }
+
+    .footer-copy {
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .footer-links {
+        display: flex;
+        gap: 22px;
+        color: var(--muted);
+        font-size: 13px;
+    }
+
+    .footer-links a:hover {
+        color: var(--lime);
+    }
+
+    /* Responsive */
+
+    @media (max-width: 800px) {
+        .nav-links {
+            gap: 15px;
+        }
+
+        .features {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .install-card {
+            align-items: flex-start;
+            flex-direction: column;
+            padding: 30px;
+        }
+
+        .install-actions {
+            width: 100%;
+        }
+    }
+
+    @media (max-width: 560px) {
+        .container {
+            width: calc(100% - 34px);
+        }
+
+        nav {
+            height: 72px;
+        }
+
+        .nav-links a:not(.nav-button) {
+            display: none;
+        }
+
+        .hero {
+            min-height: auto;
+        }
+
+        .hero-content {
+            padding: 80px 0;
+        }
+
+        h1 {
+            letter-spacing: -4px;
+        }
+
+        .hero-description {
+            font-size: 15px;
+        }
+
+        .hero-actions {
+            flex-direction: column;
+        }
+
+        .hero-actions .button {
+            width: 100%;
+        }
+
+        section {
+            padding: 65px 0;
+        }
+
+        .features {
+            grid-template-columns: 1fr;
+        }
+
+        .requirements {
+            grid-template-columns: 1fr;
+        }
+
+        .terminal-body {
+            font-size: 12px;
+            padding: 18px;
+        }
+
+        .footer-content {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .footer-links {
+            flex-wrap: wrap;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+            scroll-behavior: auto !important;
+            animation-duration: .01ms !important;
+            transition-duration: .01ms !important;
+        }
+    }
 </style>
-</head>
-<body>
-<header class="wrap">
-<a class="brand" href="#"><img src="https://cdn.simpleicons.org/ubuntu/E95420" alt="Ubuntu logo"><span>FLAD</span></a>
-<nav class="nav" aria-label="Main navigation"><a href="#about">About</a><a href="#features">Features</a><a class="nav-cta" href="https://github.com/mertcakh2-cmd/FLAD" target="_blank" rel="noopener"><img src="https://cdn.simpleicons.org/github/ffffff" alt="" width="17" height="17"> GitHub</a></nav>
-</header>
+
+</head><body><nav class="container">
+    <a class="brand" href="#">
+        <span class="brand-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 5h16v14H4z"/>
+                <path d="m7 9 3 3-3 3"/>
+                <path d="M12 15h5"/>
+            </svg>
+        </span>
+        FLAD
+    </a>
+
+    <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#requirements">Requirements</a>
+        <a href="https://github.com/mertcakh2-cmd/FLAD" target="_blank">GitHub</a>
+        <a class="nav-button" href="#install">Get started</a>
+    </div>
+</nav>
+
 <main>
-<section class="hero wrap">
-<div>
-<div class="eyebrow"><i class="dot"></i> Ubuntu LTS · Terminal project</div>
-<h1>Your Linux.<br><span>Your terminal.</span></h1>
-<p class="lead">Meet FLAD — a terminal project built around the Ubuntu LTS experience. A clean place to explore, build, and get things done from the command line.</p>
-<div class="actions">
-<a class="btn primary" href="https://github.com/mertcakh2-cmd/FLAD" target="_blank" rel="noopener"><img src="https://cdn.simpleicons.org/github/24160e" alt=""> Explore on GitHub <span>↗</span></a>
-<button class="btn secondary" id="copyBtn" type="button">Copy git clone <span>⌘</span></button>
-</div>
-<p class="micro">OPEN SOURCE PROJECT · UBUNTU LTS</p>
-</div>
-<div class="terminal" aria-label="Decorative terminal preview">
-<div class="termbar"><i class="traffic"></i><i class="traffic"></i><i class="traffic"></i><span class="term-title">flad — ubuntu</span></div>
-<div class="term-body">
-<div><span class="prompt">mert@flad</span>:<span class="orange">~</span>$ fastfetch</div><br>
-<div class="orange">        .--.</div><div class="orange">       |o_o |</div><div class="orange">       |:_/ |</div><div class="orange">      //   \\ \\</div><div class="orange">     (|     | )</div><div class="orange">    /'\\_   _/\`\\</div><div class="orange">    \\___)=(___/</div><br>
-<div><span class="prompt">OS</span>        Ubuntu LTS</div><div><span class="prompt">Shell</span>     Bash</div><div><span class="prompt">Project</span>   FLAD</div><div><span class="prompt">Status</span>    <span class="orange">Ready to explore</span></div><br>
-<div><span class="prompt">mert@flad</span>:<span class="orange">~</span>$ <span class="cursor"></span></div>
-</div></div>
-</section>
-<section class="section wrap" id="about">
-<div class="section-label">01 / The project</div><h2>A focused Ubuntu LTS terminal experience.</h2>
-<div class="cards" id="features">
-<article class="card"><span class="num">01 — UBUNTU</span><h3>Ubuntu at the core</h3><p>Designed around Ubuntu LTS — a familiar foundation for Linux tools and workflows.</p></article>
-<article class="card"><span class="num">02 — TERMINAL</span><h3>Command-line first</h3><p>A terminal-focused project for people who like to work close to the system.</p></article>
-<article class="card"><span class="num">03 — OPEN SOURCE</span><h3>Built in the open</h3><p>Explore the source, follow development, and check the repository for the latest updates.</p></article>
-</div></section>
+    <div class="container">
+        <header class="hero">
+            <div class="hero-glow"></div>
+
+            <div class="hero-content">
+                <div class="eyebrow">
+                    <span class="eyebrow-dot"></span>
+                    LINUX FOR ANDROID
+                </div>
+
+                <h1>
+                    Linux,<br>
+                    <span>without limits.</span>
+                </h1>
+
+                <p class="hero-description">
+                    Bring the power of Ubuntu to your Android device.
+                    A Linux environment designed for your mobile workflow.
+                </p>
+
+                <div class="hero-actions">
+                    <a class="button button-primary" href="#install">
+                        Get started
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M5 12h14M13 6l6 6-6 6"/>
+                        </svg>
+                    </a>
+
+                    <a class="button button-secondary" href="https://github.com/mertcakh2-cmd/FLAD" target="_blank">
+                        View on GitHub
+                    </a>
+                </div>
+
+                <div class="terminal-preview">
+                    <div class="terminal-top">
+                        <span class="terminal-dot"></span>
+                        <span class="terminal-dot"></span>
+                        <span class="terminal-dot"></span>
+                        <span class="terminal-title">flad — terminal</span>
+                    </div>
+
+                    <div class="terminal-body">
+                        <div><span class="terminal-green">root@flad</span>:<span class="terminal-muted">~</span># uname -m</div>
+                        <div>aarch64</div>
+                        <div><span class="terminal-green">root@flad</span>:<span class="terminal-muted">~</span># cat /etc/os-release</div>
+                        <div>PRETTY_NAME="Ubuntu 24.04 LTS"</div>
+                        <div><span class="terminal-green">root@flad</span>:<span class="terminal-muted">~</span># <span class="cursor"></span></div>
+                    </div>
+                </div>
+            </div>
+        </header>
+    </div>
+
+    <section id="features">
+        <div class="container">
+            <div class="section-heading">
+                <div class="section-label">Built for Linux</div>
+                <h2>Your Linux environment.<br>Your rules.</h2>
+                <p class="section-description">
+                    FLAD brings together the tools and environment you need
+                    to work with Linux directly from Android.
+                </p>
+            </div>
+
+            <div class="features">
+                <article class="feature-card">
+                    <div class="feature-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="9"/>
+                            <path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>
+                        </svg>
+                    </div>
+                    <h3>Ubuntu LTS</h3>
+                    <p>Get an Ubuntu-based Linux filesystem on your Android device.</p>
+                </article>
+
+                <article class="feature-card">
+                    <div class="feature-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M4 5h16v14H4z"/>
+                            <path d="m7 9 3 3-3 3M12 15h5"/>
+                        </svg>
+                    </div>
+                    <h3>Linux terminal</h3>
+                    <p>Access a command-line environment for your Linux workflows.</p>
+                </article>
+
+                <article class="feature-card">
+                    <div class="feature-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 3v18M3 12h18"/>
+                            <path d="m5 5 14 14M19 5 5 19"/>
+                        </svg>
+                    </div>
+                    <h3>ARM64 support</h3>
+                    <p>Designed around ARM64 Android devices.</p>
+                </article>
+
+                <article class="feature-card">
+                    <div class="feature-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 3 4 7v5c0 5 3.5 8 8 9 4.5-1 8-4 8-9V7z"/>
+                            <path d="m9 12 2 2 4-4"/>
+                        </svg>
+                    </div>
+                    <h3>Isolated environment</h3>
+                    <p>Use PRoot to run a Linux filesystem without requiring root access.</p>
+                </article>
+
+                <article class="feature-card">
+                    <div class="feature-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M4 6h16M4 12h16M4 18h16"/>
+                            <circle cx="8" cy="6" r="1"/>
+                            <circle cx="15" cy="12" r="1"/>
+                            <circle cx="11" cy="18" r="1"/>
+                        </svg>
+                    </div>
+                    <h3>Simple setup</h3>
+                    <p>Get started with an installation flow inside the FLAD app.</p>
+                </article>
+
+                <article class="feature-card">
+                    <div class="feature-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 3v18M3 12h18"/>
+                            <path d="m7 7 10 10"/>
+                        </svg>
+                    </div>
+                    <h3>Open source</h3>
+                    <p>Explore the source code and follow development on GitHub.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section id="install">
+        <div class="container">
+            <div class="install-card">
+                <div>
+                    <div class="section-label">Get started</div>
+                    <h2>Ready to enter the Linux world?</h2>
+                    <p>
+                        Explore the FLAD repository, check the latest project
+                        updates, and follow the installation instructions.
+                    </p>
+                </div>
+
+                <div class="install-actions">
+                    <a class="button button-primary" href="https://github.com/mertcakh2-cmd/FLAD/releases" target="_blank">
+                        View releases
+                    </a>
+
+                    <a class="button button-secondary" href="https://github.com/mertcakh2-cmd/FLAD" target="_blank">
+                        Open repository
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="requirements">
+        <div class="container">
+            <div class="section-heading">
+                <div class="section-label">Compatibility</div>
+                <h2>Designed for Android.</h2>
+                <p class="section-description">
+                    FLAD is being developed around the following platform targets.
+                </p>
+            </div>
+
+            <div class="requirements">
+                <div class="requirement">
+                    <span>Platform</span>
+                    <h3>Android</h3>
+                </div>
+
+                <div class="requirement">
+                    <span>Architecture</span>
+                    <h3>ARM64</h3>
+                </div>
+
+                <div class="requirement">
+                    <span>Linux distribution</span>
+                    <h3>Ubuntu 24.04 LTS</h3>
+                </div>
+            </div>
+        </div>
+    </section>
 </main>
-<footer class="bottom wrap"><span>© <span id="year"></span> FLAD · Made for the terminal.</span><a href="https://github.com/mertcakh2-cmd/FLAD" target="_blank" rel="noopener"><img src="https://cdn.simpleicons.org/github/ffffff" alt="" width="14" height="14" style="vertical-align:-2px;margin-right:6px">mertcakh2-cmd / FLAD ↗</a></footer>
+
+<footer>
+    <div class="container footer-content">
+        <div class="brand">
+            <span>FLAD</span>
+        </div>
+
+        <p class="footer-copy">
+            © <span id="year"></span> FLAD. Built for Linux enthusiasts.
+        </p>
+
+        <div class="footer-links">
+            <a href="https://github.com/mertcakh2-cmd/FLAD" target="_blank">GitHub</a>
+            <a href="#features">Features</a>
+            <a href="#install">Get started</a>
+        </div>
+    </div>
+</footer>
+
 <script>
-const cloneCommand="git clone https://github.com/mertcakh2-cmd/FLAD.git";
-const copyButton=document.getElementById("copyBtn");
-copyButton.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(cloneCommand);copyButton.textContent="Copied! ✓"}catch{window.prompt("Copy this command:",cloneCommand)}setTimeout(()=>copyButton.innerHTML='Copy git clone <span>⌘</span>',1800)});
-document.getElementById("year").textContent=new Date().getFullYear();
+    document.getElementById("year").textContent =
+        new Date().getFullYear();
 </script>
-</body></html>
+
+</body>
+</html>
