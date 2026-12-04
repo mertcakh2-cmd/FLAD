@@ -12,7 +12,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Linux
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -21,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
+import androidx.compose.material.icons.filled.Terminal
 
 private val Background = Color(0xFF111116)
 private val SurfaceDark = Color(0xFF1D1D26)
@@ -90,7 +90,7 @@ fun FLADScreen(
             )
 
             Text(
-                text = "Linux for Android",
+                text = "Terminal for Android",
                 color = Color.LightGray,
                 fontSize = 15.sp
             )
